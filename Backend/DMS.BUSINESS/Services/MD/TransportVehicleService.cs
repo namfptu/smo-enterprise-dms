@@ -6,8 +6,6 @@ using DMS.BUSINESS.Dtos.MD;
 using DMS.CORE;
 using DMS.CORE.Entities.MD;
 using DMS.CORE.Entities.MD.Attributes;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using NPOI.SS.Formula.Functions;
