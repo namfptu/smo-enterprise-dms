@@ -545,7 +545,9 @@ namespace DMS.BUSINESS.Services.AD
             }
 
             // Gửi API đăng ký face
-            var token = "cba287859e90fd581d177d499250f6aaf0524b739377a396cfd2684303fff302";
+            var token = _configuration["FaceApi:Token"] ?? string.Empty;
+            var registerUrl = _configuration["FaceApi:RegisterUrl"]
+                ?? throw new InvalidOperationException("FaceApi:RegisterUrl is not configured");
 
             using (var httpClient = new HttpClient())
             using (var form = new MultipartFormDataContent())
@@ -560,7 +562,7 @@ namespace DMS.BUSINESS.Services.AD
 
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-                var response = await httpClient.PostAsync("https://llm.xbot.vn/face/register-face", form);
+                var response = await httpClient.PostAsync(registerUrl, form);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -615,8 +617,9 @@ namespace DMS.BUSINESS.Services.AD
                 }
 
                 // Gọi Face Search API
-                var token = _configuration["FaceApi:Token"] ?? "cba287859e90fd581d177d499250f6aaf0524b739377a396cfd2684303fff302";
-                var apiUrl = _configuration["FaceApi:SearchUrl"] ?? "https://llm.xbot.vn/face/search-face";
+                var token = _configuration["FaceApi:Token"] ?? string.Empty;
+                var apiUrl = _configuration["FaceApi:SearchUrl"]
+                    ?? throw new InvalidOperationException("FaceApi:SearchUrl is not configured");
 
                 using var httpClient = new HttpClient();
                 using var form = new MultipartFormDataContent();
@@ -648,79 +651,6 @@ namespace DMS.BUSINESS.Services.AD
         }
 
 
-        //      public async Task<string> RegisterFaceAsync(string username)
-        //      {
-        //          var user = _dbContext.TblAdAccount.Find(username);
-
-        //          string fullImagePath = Path.GetFullPath(
-        //    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, user.UrlImage.TrimStart('/', '\\'))
-        //);
-        //          if (!File.Exists(fullImagePath))
-        //              throw new FileNotFoundException("Không tìm thấy ảnh: " + fullImagePath);
-
-        //          var token = "cba287859e90fd581d177d499250f6aaf0524b739377a396cfd2684303fff302";
-        //          var fileName = Path.GetFileName(fullImagePath);
-
-        //          using (var httpClient = new HttpClient())
-        //          using (var form = new MultipartFormDataContent())
-        //          {
-        //              var fileBytes = await File.ReadAllBytesAsync(fullImagePath);
-        //              var fileContent = new ByteArrayContent(fileBytes);
-        //              fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("image/jpeg");
-
-        //              form.Add(fileContent, "file", fileName);
-        //              form.Add(new StringContent(user.FaceId), "user_id");
-        //              form.Add(new StringContent("true"), "anti_spoofing");
-        //              form.Add(new StringContent("0.7"), "threshold_spoofing");
-
-        //              httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-        //              var response = await httpClient.PostAsync("http://sso.d2s.com.vn:8559/register-face", form);
-        //              var responseContent = await response.Content.ReadAsStringAsync();
-
-        //              if (!response.IsSuccessStatusCode)
-        //                  throw new Exception($"Lỗi API: {response.StatusCode}, Nội dung: {responseContent}");
-
-        //              return responseContent;
-        //          }
-        //      }
-
-        //public async Task<string> GetUIdFace(string username)
-        //{
-        //    var user = _dbContext.TblAdAccount.Find(username);
-
-        //    string fullImagePath = Path.GetFullPath(
-        //    Path.Combine(AppDomain.CurrentDomain.BaseDirectory, user.UrlImage.TrimStart('/', '\\'))
-        //                            );
-        //    if (!File.Exists(fullImagePath))
-        //        throw new FileNotFoundException("Không tìm thấy ảnh: " + fullImagePath);
-
-        //    var token = "cba287859e90fd581d177d499250f6aaf0524b739377a396cfd2684303fff302";
-        //    var fileName = Path.GetFileName(fullImagePath);
-
-        //    using (var httpClient = new HttpClient())
-        //    using (var form = new MultipartFormDataContent())
-        //    {
-        //        var fileBytes = await File.ReadAllBytesAsync(fullImagePath);
-        //        var fileContent = new ByteArrayContent(fileBytes);
-        //        fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("image/jpeg");
-
-        //        form.Add(fileContent, "file", fileName);
-        //        form.Add(new StringContent("true"), "anti_spoofing");
-        //        form.Add(new StringContent("0.7"), "threshold_spoofing");
-        //        form.Add(new StringContent("0.5"), "min_score");
-
-        //        httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-        //        var response = await httpClient.PostAsync("http://sso.d2s.com.vn:8559/search-face", form);
-        //        var responseContent = await response.Content.ReadAsStringAsync();
-
-        //        if (!response.IsSuccessStatusCode)
-        //            throw new Exception($"Lỗi API: {response.StatusCode}, Nội dung: {responseContent}");
-
-        //        return responseContent;
-        //    }
-        //}
         public void ResetPassword(string username)
         {
             try

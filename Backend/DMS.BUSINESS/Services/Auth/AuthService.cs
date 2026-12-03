@@ -118,7 +118,9 @@ namespace DMS.BUSINESS.Services.Auth
 
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-                var response = await httpClient.PostAsync("https://llm.xbot.vn/face/search-face", form);
+                var searchUrl = _configuration["FaceApi:SearchUrl"]
+                    ?? throw new InvalidOperationException("FaceApi:SearchUrl is not configured");
+                var response = await httpClient.PostAsync(searchUrl, form);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
