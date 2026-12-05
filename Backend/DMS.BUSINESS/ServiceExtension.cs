@@ -15,7 +15,9 @@ namespace DMS.BUSINESS
         public static IServiceCollection AddDIServices(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddAutoMapper(cfg => { cfg.AddExpressionMapping(); }, typeof(MappingProfile).Assembly);
-            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("Default")));
+            var connectionString = configuration.GetConnectionString("Default")
+                ?? configuration.GetConnectionString("DefaultConnection");
+            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
             var allProviderTypes = Assembly.GetAssembly(typeof(IAccountService))
              .GetTypes().Where(t => t.Namespace != null).ToList();
             foreach (var intfc in allProviderTypes.Where(t => t.IsInterface))
